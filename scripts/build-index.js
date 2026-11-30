@@ -178,7 +178,7 @@ console.log(`  Cabeceras: ${header.join(", ")}`);
 const col = Object.fromEntries(header.map((h, i) => [h, i]));
 const need = ["refid","familia","articulo","marca","modelo","modeloinicio","modelofin",
               "motorversion","precio","notapublica","refvisual","refcatalogo","factualiza",
-              "codvehiculo","imgs"];
+              "codvehiculo","imgs","rdid"];
 for (const k of need) {
   if (!(k in col)) console.warn(`  AVISO: falta columna '${k}' en el CSV`);
 }
@@ -211,6 +211,7 @@ for (const r of rows) {
   const rv     = (r[col.refvisual] || "").trim();
   const rc     = (r[col.refcatalogo] || "").trim();
   const ts     = toTimestamp(r[col.factualiza]); // fecha de actualización en CRVNET (timestamp en segundos)
+  const rdid   = col.rdid != null ? (r[col.rdid] || "").trim() : ""; // id de la pieza en Red Desguace (enlace a su ficha)
   const imgsRaw = (r[col.imgs] || "").trim();
   const imgs = imgsRaw
     ? imgsRaw.split(",").map(s => s.trim()).filter(s => /^https?:\/\//.test(s))
@@ -246,6 +247,7 @@ for (const r of rows) {
     rc: rc || undefined,
     u: ts || undefined,
     cv: cv || undefined,
+    rd: rdid || undefined,
   };
   if (!families.has(familia)) families.set(familia, []);
   families.get(familia).push(pieza);

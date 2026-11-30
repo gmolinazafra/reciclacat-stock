@@ -2,8 +2,9 @@
 /* Catálogo de recambios. Diseñado para 170k+ piezas sin backend.        */
 
 const CONFIG = {
-  // Número de WhatsApp en formato internacional sin '+', espacios ni guiones
-  whatsappNumber: "34640740360",
+  // 2026-11-30: escaparate de Red Desguace. Sin teléfono, correo ni nombre del
+  // desguace: cada pieza enlaza a su ficha en Red Desguace (consulta y compra).
+  redDesguace: "https://www.reddesguace.com",
 
   metaUrl:       "data/meta.json",
   firstUrl:      "data/index/first.json",
@@ -59,8 +60,10 @@ const THUMBS_URL  = "https://fotos.reddesguaces.com/indices/thumbs.json";
 const THUMBS_BASE = "https://fotos.reddesguaces.com/piezas/";
 let THUMBS = null;
 
-fetch(THUMBS_URL)
-  .then(r => (r.ok ? r.json() : null))
+// 2026-11-30: el índice de thumbs era del catálogo antiguo. Las fotos vienen ya
+// de Red Desguace en cada pieza (variante _medium); la miniatura es su _thumb.
+Promise.resolve(null)
+  .then(r => r)
   .then(idx => {
     if (!idx) return;
     THUMBS = idx;
@@ -74,6 +77,9 @@ fetch(THUMBS_URL)
   })
   .catch(() => {});
 
+function thumbDe(url) {
+  return url && /_medium\.webp$/.test(url) ? url.replace(/_medium\.webp$/, "_thumb.webp") : url;
+}
 function thumbR2(ref) {
   if (!THUMBS) return null;
   const ruta = THUMBS[String(ref)];
@@ -104,8 +110,10 @@ function formatKm(n) {
 function debounce(fn, ms) {
   let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
 }
-function whatsappUrl(text) {
-  return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
+function fichaRedDesguace(pieza) {
+  return pieza && pieza.rd
+    ? `${CONFIG.redDesguace}/pieza/${encodeURIComponent(pieza.rd)}`
+    : `${CONFIG.redDesguace}/catalogo?q=${encodeURIComponent((pieza && pieza.id) || "")}`;
 }
 function vehicleString(ma, mo, y0, y1) {
   const yr = (y0 && y1 && y0 !== y1) ? `${y0}-${y1}` : (y0 || y1 || "");
@@ -151,6 +159,7 @@ async function loadAll() {
     document.getElementById("hero-count").textContent =
       new Intl.NumberFormat("es-ES").format(meta.total);
     document.getElementById("hero-brands").textContent = meta.brands.length;
+  { const $hm = document.getElementById("hero-models"); if ($hm && meta.modelsByBrand) $hm.textContent = Object.values(meta.modelsByBrand).reduce((n, l) => n + l.length, 0).toLocaleString("es-ES"); }
     document.getElementById("hero-updated").textContent = formatDate(meta.updated);
 
     // Selectores
@@ -357,7 +366,7 @@ function renderNextPage() {
       ? (row[COL.im0]
           // La fila ya trae la URL de la foto (primer lote): se pinta directa,
           // sin esperar al fetch del JSON de familia.
-          ? `<img ${loadAttr} src="${escapeHtml(thumbR2(id) || row[COL.im0])}" data-ref="${escapeHtml(id)}" data-orig="${escapeHtml(row[COL.im0])}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig}else{this.style.opacity=.15}">`
+          ? `<img ${loadAttr} src="${escapeHtml(thumbDe(row[COL.im0]))}" data-ref="${escapeHtml(id)}" data-orig="${escapeHtml(row[COL.im0])}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig}else{this.style.opacity=.15}">`
           : `<img loading="lazy" data-needs-img="1" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s">`)
       : `<div class="card-placeholder"><img src="assets/logo.png" alt="${escapeHtml(title)}" loading="lazy"><span>Sin foto disponible</span></div>`;
     card.innerHTML = `
@@ -432,7 +441,7 @@ async function hydrateImages(start, end) {
         const p = byId.get(id);
         if (p && p.im && p.im[0]) {
           const tR2 = thumbR2(id);
-          img.src = tR2 || p.im[0];
+          img.src = tR2 || thumbDe(p.im[0]);
           if (tR2) {
             img.dataset.orig = p.im[0];
             img.addEventListener("error", () => { img.src = img.dataset.orig; }, { once: true });
@@ -555,25 +564,7 @@ async function openProduct(idx) {
   const refVisual = pieza.rv || "—";
   const refCatalogo = pieza.rc || "—";
 
-  // Datos del vehículo de origen para el mensaje de WhatsApp (ayuda al desguace
-  // a localizar la pieza por su vehículo donante).
-  let vehLineas = "";
-  if (veh) {
-    const titulo = [veh.ma, veh.mo, veh.an].filter(Boolean).join(" ");
-    vehLineas = `\n• Vehículo de origen: ${titulo}`;
-    if (veh.bas) vehLineas += `\n• Bastidor: ${veh.bas}…`;
-    if (pieza.cv) vehLineas += `\n• Cód. vehículo: ${pieza.cv}`;
-  }
-
-  const msg = `Hola, escribo desde la web de ReciclaCAT (recambios.reciclacat.es).
-Me interesa esta pieza del catálogo:
-
-• ${pieza.art}
-• Vehículo: ${vehTexto}${motor !== "—" ? `\n• Motor: ${motor}` : ""}${vehLineas}
-• Referencia: ${pieza.id}
-• Precio orientativo: ${pieza.p && pieza.p > 0 ? precioIva(pieza.p).conIva + ' (IVA incluido)' : 'Consultar'}
-
-¿Podríais confirmarme disponibilidad y estado? Gracias.`;
+  const urlFicha = fichaRedDesguace(pieza);
 
   modalBody.innerHTML = `
     <div class="modal-media${imgs.length ? "" : " modal-media-empty"}">
@@ -582,7 +573,7 @@ Me interesa esta pieza del catálogo:
         : `<div class="modal-placeholder">
              <img src="assets/logo.png" alt="">
              <span>Sin foto disponible</span>
-             <small>Consulta detalles por WhatsApp</small>
+             <small>Más detalles en Red Desguace</small>
            </div>`}
       ${imgs.length > 1 ? `
         <div class="modal-thumbs">
@@ -628,13 +619,13 @@ Me interesa esta pieza del catálogo:
         })()}
       </div>
 
-      <a class="cta-wa" href="${whatsappUrl(msg)}" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M17.5 14.4c-.3-.1-1.6-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.2-.7.9-.9 1.1-.2.2-.3.2-.6.1-1.7-.8-2.8-1.5-3.9-3.5-.3-.5.3-.5.8-1.5.1-.2 0-.3 0-.5 0-.1-.6-1.4-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.2-1 .9-1 2.3 0 1.4 1 2.7 1.2 2.9.1.2 2 3.1 5 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.1-1.3 0-.1-.2-.2-.5-.3zM12 2A10 10 0 0 0 3.4 17l-1.4 5 5.1-1.3A10 10 0 1 0 12 2zm6 16.1a8.3 8.3 0 0 1-12.7 1.1l-.3-.2-3 .8.8-2.9-.2-.3a8.3 8.3 0 1 1 15.4-1.4 8.3 8.3 0 0 1 0 2.9z"/>
+      <a class="cta-wa cta-rd" href="${escapeHtml(urlFicha)}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
         </svg>
-        Consultar por WhatsApp
+        Ver y comprar en Red Desguace
       </a>
-      <p class="cta-note">Se abre WhatsApp con un mensaje predefinido. Sin compromiso.</p>
+      <p class="cta-note">Se abre la ficha de la pieza en Red Desguace: consulta, pago seguro y envío a toda España.</p>
     </div>
   `;
 
@@ -722,13 +713,6 @@ document.getElementById("reset-filters").addEventListener("click", () => {
 });
 document.getElementById("load-more").addEventListener("click", renderNextPage);
 
-// WhatsApp links: cabecera + footer
-const waMessage = "Hola, escribo desde la web de ReciclaCAT (recambios.reciclacat.es). Tengo una consulta sobre el catálogo de recambios:";
-const waUrl = whatsappUrl(waMessage);
-const $waHeader = document.getElementById("wa-direct");
-const $waFooter = document.getElementById("wa-direct-footer");
-if ($waHeader) $waHeader.href = waUrl;
-if ($waFooter) $waFooter.href = waUrl;
 
 document.getElementById("year").textContent = new Date().getFullYear();
 

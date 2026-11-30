@@ -40,15 +40,7 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Download CSVs from FTP (stock + vehiculos)
-        env:
-          FTP_HOST:            ${{ secrets.FTP_HOST }}
-          FTP_PORT:            ${{ secrets.FTP_PORT }}
-          FTP_USER:            ${{ secrets.FTP_USER }}
-          FTP_PASSWORD:        ${{ secrets.FTP_PASSWORD }}
-          FTP_REMOTE_PATH:     ${{ secrets.FTP_REMOTE_PATH }}
-          FTP_REMOTE_PATH_VEH: ${{ secrets.FTP_REMOTE_PATH_VEH }}
-          FTP_SECURE:          ${{ secrets.FTP_SECURE }}
+      - name: Download stock from Red Desguace (Desguaces Soliva)
         run: node scripts/sync-stock.js
 
       - name: Build index + family JSONs + vehiculos.json
