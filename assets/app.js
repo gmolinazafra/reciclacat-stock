@@ -810,7 +810,8 @@ document.getElementById("grid").addEventListener("keydown", e => {
     if (!matchMedia("(max-width: 760px)").matches) { rail.style.top = ""; return; }
     const h1 = document.getElementById("hero-title"); if (!h1) return;
     const r = h1.getBoundingClientRect();
-    rail.style.top = Math.round(r.top + window.scrollY + r.height / 2) + "px";
+    // Se centra la píldora Claro/Oscuro (no la barra entera, que incluye «Volver arriba») con el título.
+    rail.style.top = Math.round(r.top + window.scrollY + r.height / 2 - rail.querySelector('.theme-switch').offsetHeight / 2) + "px";
   }
   colocar(); window.addEventListener("resize", colocar); window.addEventListener("load", colocar);
   if (document.fonts) { document.fonts.ready.then(colocar); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", colocar); }
