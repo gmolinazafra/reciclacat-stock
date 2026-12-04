@@ -111,37 +111,27 @@ function debounce(fn, ms) {
   let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
 }
 const UTM = "utm_source=recambios.reciclacat.es&utm_medium=referral&utm_campaign=escaparate";
+/* Dirección de la ficha en Red Desguace. Se construye con la MISMA regla que
+   urlPieza() de Red Desguace (lib/catalogo.js): /pieza/marca/modelo/REFID_articulo-refcat-refvis.
+   2026-12-04: el enlace por id interno (/pieza/<uuid>) acababa en el catálogo
+   general (piezas de Baena delante); la dirección completa abre la pieza exacta,
+   y Red Desguace distingue los refid repetidos entre desguaces por marca y modelo. */
+function slugRD(t) {
+  return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
 function fichaRedDesguace(pieza) {
-  return pieza && pieza.rd
-    ? `${CONFIG.redDesguace}/pieza/${encodeURIComponent(pieza.rd)}?${UTM}`
-    : `${CONFIG.redDesguace}/catalogo?q=${encodeURIComponent((pieza && pieza.id) || "")}&${UTM}`;
+  const refid = pieza && pieza.id;
+  const marca = slugRD(pieza && pieza.ma);
+  if (!refid || !marca) return `${CONFIG.redDesguace}/catalogo?q=${encodeURIComponent(refid || "")}&${UTM}`;
+  const cola = [slugRD(pieza.art), slugRD(pieza.rc), slugRD(pieza.rv)].filter(Boolean).join("-");
+  return `${CONFIG.redDesguace}/pieza/${marca}/${slugRD(pieza.mo) || "sin-modelo"}/${encodeURIComponent(refid)}${cola ? "_" + cola : ""}?${UTM}`;
 }
 const ICON_BAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
 
-/* Botón «Comprar» de la tarjeta: abre la ficha de la pieza en Red Desguace.
-   El identificador de Red Desguace está en el JSON de la familia; si aún no
-   está cargado, se abre la pestaña al momento (sin bloqueo de ventanas) y se
-   le pone la dirección en cuanto llega el dato. */
-function comprarEnRedDesguace(ev, link) {
-  ev.stopPropagation();
-  const idx = parseInt(link.dataset.idx, 10);
-  const { rows, families } = state.index;
-  const row = rows[idx]; if (!row) return;
-  const family = families[row[COL.fIdx]];
-  const id = row[COL.id];
-  const cached = state.familyCache.get(family);
-  if (Array.isArray(cached)) {
-    link.href = fichaRedDesguace(cached.find(p => p.id === id) || { id });
-    return; // el enlace sigue su curso normal
-  }
-  ev.preventDefault();
-  const w = window.open("about:blank", "_blank");
-  if (w) { try { w.opener = null; } catch (e) {} }
-  getFamily(family)
-    .then(items => fichaRedDesguace(items.find(p => p.id === id) || { id }))
-    .catch(() => fichaRedDesguace({ id }))
-    .then(url => { link.href = url; if (w) w.location.href = url; else location.href = url; });
-}
+/* Botón «Comprar» de la tarjeta: enlace directo a la ficha en Red Desguace
+   (no abre la ficha de este escaparate). */
+function comprarEnRedDesguace(ev) { ev.stopPropagation(); }
 function vehicleString(ma, mo, y0, y1) {
   const yr = (y0 && y1 && y0 !== y1) ? `${y0}-${y1}` : (y0 || y1 || "");
   return [ma, mo, yr].filter(Boolean).join(" · ");
@@ -409,7 +399,7 @@ function renderNextPage() {
         <p class="card-vehicle">${escapeHtml(vehicleString(brand, model, y0, y1))}</p>
         <div class="card-foot">
           ${priceHtml}
-          <a class="card-buy" data-idx="${idx}" href="${escapeHtml(fichaRedDesguace({ id }))}" target="_blank" rel="noopener" aria-label="Comprar ${escapeHtml(title)} en Red Desguace">${ICON_BAG}Comprar</a>
+          <a class="card-buy" data-idx="${idx}" href="${escapeHtml(fichaRedDesguace({ id, ma: brand, mo: model, art: row[COL.art] }))}" target="_blank" rel="noopener" aria-label="Comprar ${escapeHtml(title)} en Red Desguace">${ICON_BAG}Comprar</a>
         </div>
       </div>
     `;
@@ -593,7 +583,7 @@ async function openProduct(idx) {
   const refVisual = pieza.rv || "—";
   const refCatalogo = pieza.rc || "—";
 
-  const urlFicha = fichaRedDesguace(pieza);
+  const urlFicha = fichaRedDesguace({ ...pieza, ma: pieza.ma || brand });
 
   modalBody.innerHTML = `
     <div class="modal-media${imgs.length ? "" : " modal-media-empty"}">
@@ -677,7 +667,7 @@ async function openProduct(idx) {
 /* ---------- eventos ---------- */
 document.getElementById("grid").addEventListener("click", e => {
   const buy = e.target.closest(".card-buy");
-  if (buy) { comprarEnRedDesguace(e, buy); return; }
+  if (buy) { comprarEnRedDesguace(e); return; }
   const card = e.target.closest(".card");
   if (card) openProduct(parseInt(card.dataset.idx, 10));
 });
