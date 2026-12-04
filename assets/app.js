@@ -813,7 +813,10 @@ document.getElementById("grid").addEventListener("keydown", e => {
     rail.style.top = Math.round(r.top + window.scrollY + r.height / 2) + "px";
   }
   colocar(); window.addEventListener("resize", colocar); window.addEventListener("load", colocar);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(colocar);
+  if (document.fonts) { document.fonts.ready.then(colocar); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", colocar); }
+  // El título cambia de alto cuando llega su letra: se recoloca cada vez que cambia la portada.
+  if (window.ResizeObserver) { const ro = new ResizeObserver(colocar); const h = document.querySelector(".hero"); if (h) ro.observe(h); const t = document.getElementById("hero-title"); if (t) ro.observe(t); }
+  setTimeout(colocar, 1200); setTimeout(colocar, 3000);
   function onScroll() { top.classList.toggle("show", window.scrollY > 600); queue(); }
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", queue);
