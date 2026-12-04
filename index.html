@@ -3,220 +3,262 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>ReciclaCAT — Catálogo de recambios de ocasión</title>
-<meta name="description" content="Catálogo de recambios de automoción de ocasión. Miles de piezas verificadas de desguace autorizado. Compra con pago seguro en Red Desguace." />
-<meta name="theme-color" content="#2E9E47" />
+<title>ReciclaCAT — Recambios de ocasión verificados</title>
+<meta name="description" content="Catálogo de recambios de automoción de ocasión procedentes de desguace autorizado (CAT). Miles de piezas verificadas. Compra con pago seguro y envío a toda España en Red Desguace." />
+<meta name="theme-color" content="#0c1f15" />
+<link rel="canonical" href="https://recambios.reciclacat.es/" />
 
-<meta property="og:title" content="ReciclaCAT — Recambios de ocasión" />
-<meta property="og:description" content="Recambios de ocasión verificados. Compra con pago seguro en Red Desguace." />
 <meta property="og:type" content="website" />
-<meta property="og:image" content="assets/logo.png" />
+<meta property="og:site_name" content="ReciclaCAT Recambios" />
+<meta property="og:url" content="https://recambios.reciclacat.es/" />
+<meta property="og:title" content="ReciclaCAT — Recambios de ocasión verificados" />
+<meta property="og:description" content="Miles de piezas de desguace autorizado. Compra con pago seguro y envío a toda España en Red Desguace." />
+<meta property="og:image" content="https://recambios.reciclacat.es/assets/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
 
 <link rel="icon" type="image/png" href="assets/logo.png" />
 <link rel="apple-touch-icon" href="assets/logo.png" />
 
+<!-- Tema guardado antes de pintar (evita el destello) -->
+<script>try{if(localStorage.getItem('lw-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Nunito+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fotos.reddesguaces.com" crossorigin>
 
-<link rel="stylesheet" href="assets/styles.css" />
-<style>
-.cookie-banner{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:9999;display:none;align-items:center;justify-content:space-between;gap:1rem;max-width:960px;margin:auto;padding:1rem 1.1rem;border-radius:12px;background:#111827;color:#fff;box-shadow:0 18px 45px rgba(0,0,0,.22);font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.cookie-banner.is-visible{display:flex}.cookie-banner p{margin:0}.cookie-banner a{color:#bfdbfe;text-decoration:underline}.cookie-banner button{border:0;border-radius:999px;background:#fff;color:#111827;font-weight:700;padding:.65rem 1rem;cursor:pointer;white-space:nowrap}@media(max-width:640px){.cookie-banner{flex-direction:column;align-items:flex-start}.cookie-banner button{width:100%}}
-.cta-rd{background:#0B3B8C!important;color:#fff!important}.cta-rd:hover{background:#092f70!important}
-</style>
-<style>.limonada-link{color:inherit;text-decoration:none;font-weight:700}.limonada-link:hover{text-decoration:underline;text-underline-offset:3px}</style>
-
-<style>
-.info-section{max-width:1200px;margin:0 auto;padding:3rem 1.5rem 2rem}
-.info-section h2{font-size:1.4rem;font-weight:800;color:#1a1a1a;margin-bottom:1.5rem;text-align:center}
-.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem}
-.info-card{background:#f8faf8;border:1px solid #d1fae5;border-radius:10px;padding:1.1rem 1.25rem}
-.info-card strong{display:block;font-size:.95rem;font-weight:700;color:#1B4332;margin-bottom:.5rem}
-.info-card p{font-size:.85rem;color:#374151;line-height:1.6;margin:0}
-</style>
+<link rel="stylesheet" href="assets/styles.css?v=20261204" />
 </head>
 <body>
+<a class="skip" href="#catalogo">Saltar al catálogo</a>
 
-<!-- Cabecera principal verde con título integrado -->
-<header class="site-header">
-  <div class="site-header-inner">
-    <a class="brand" href="#">
-      <img src="assets/logo.png" alt="ReciclaCAT" class="brand-logo" />
+<!--
+  © ReciclaCAT · Diseño y código: Limonada Web. Obra protegida por el Real Decreto
+  Legislativo 1/1996 (Ley de Propiedad Intelectual). Prohibida su copia, reproducción
+  o uso total o parcial, incluido el uso para entrenar o alimentar sistemas de IA.
+-->
+
+<!-- ============ Cabecera ============ -->
+<header class="site-header" id="top">
+  <div class="hdr">
+    <a class="brand" href="#top" aria-label="ReciclaCAT, inicio">
+      <img src="assets/logo.png" alt="ReciclaCAT" width="120" height="110" />
+      <span class="brand-txt"><b>ReciclaCAT</b><small>Recambios de ocasión</small></span>
     </a>
-    <div class="header-title">
-      <p class="hero-kicker"><strong>Miles</strong> de piezas verificadas</p>
-      <h1>Encuentra el <em>recambio</em> que necesitas</h1>
-    </div>
-    <nav class="header-nav">
+    <nav class="hdr-nav" aria-label="Principal">
       <a href="#catalogo">Catálogo</a>
-      <a href="#contacto">Cómo comprar</a>
-      <a href="https://www.reddesguace.com" target="_blank" rel="noopener" class="header-cta">Red Desguace</a>
+      <a href="#como-comprar">Cómo comprar</a>
+      <a href="#garantias">Garantías</a>
     </nav>
+    <a class="btn btn-rd hdr-cta" href="https://www.reddesguace.com/?utm_source=recambios.reciclacat.es&amp;utm_medium=referral&amp;utm_campaign=escaparate" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>Comprar en Red Desguace</span>
+    </a>
   </div>
 </header>
 
-<!-- Hero compacto: solo buscador y stats -->
-<section class="hero">
+<!-- ============ Portada ============ -->
+<section class="hero" aria-labelledby="hero-title">
   <div class="hero-bg" aria-hidden="true"></div>
-  <div class="hero-content">
-    <p class="hero-sub">Catálogo de recambios de ocasión de las principales marcas. Despiece y verificación pieza a pieza.</p>
+  <div class="hero-in">
+    <p class="kicker"><span class="dot" aria-hidden="true"></span>Desguace autorizado · piezas verificadas</p>
+    <h1 id="hero-title">El recambio que buscas, <em>de ocasión y con garantía</em></h1>
+    <p class="hero-sub">Busca por pieza, marca, modelo o referencia. Cuando la encuentres, pulsa <b>Comprar</b> y la pagas de forma segura en Red Desguace.</p>
 
-    <div class="hero-search">
-      <svg class="hero-search-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"/>
-        <path d="m20 20-3.5-3.5"/>
-      </svg>
-      <input id="q" type="search" placeholder="Buscar pieza, marca, modelo o referencia…" autocomplete="off" />
-      <button class="search-clear" id="q-clear" aria-label="Limpiar" hidden>×</button>
-    </div>
+    <form class="search" role="search" onsubmit="event.preventDefault();document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})">
+      <svg class="search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="sr-only" for="q">Buscar recambio</label>
+      <input id="q" type="search" placeholder="Ej.: faro Clio 2010, motor arranque 1.5 dci…" autocomplete="off" enterkeyhint="search" />
+      <button class="search-clear" id="q-clear" type="button" aria-label="Borrar búsqueda" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <button class="search-go" type="submit">Buscar</button>
+    </form>
+    <div class="quick" id="quick" aria-label="Búsquedas rápidas"></div>
+  </div>
 
-    <div class="hero-stats">
-      <div class="stat">
-        <strong id="hero-count">—</strong>
-        <span>referencias</span>
-      </div>
-      <div class="stat">
-        <strong id="hero-brands">—</strong>
-        <span>marcas</span>
-      </div>
-      <div class="stat">
-        <strong id="hero-models">—</strong>
-        <span>modelos</span>
-      </div>
-      <div class="stat">
-        <strong id="hero-updated">hoy</strong>
-        <span>actualizado</span>
-      </div>
+  <!-- Franja bajo la portada (visible entera en la primera pantalla) -->
+  <div class="band">
+    <div class="band-in">
+      <div class="stat"><strong id="hero-count">—</strong><span>piezas en stock</span></div>
+      <div class="stat"><strong id="hero-brands">—</strong><span>marcas</span></div>
+      <div class="stat"><strong id="hero-models">—</strong><span>modelos</span></div>
+      <div class="stat"><strong id="hero-updated">hoy</strong><span>última actualización</span></div>
     </div>
   </div>
 </section>
 
-<!-- Filtros -->
-<section class="filters" id="catalogo">
-  <div class="filters-inner">
-    <div class="select-row">
-      <label class="select">
+<!-- ============ Catálogo ============ -->
+<section class="catalog" id="catalogo" aria-label="Catálogo de piezas">
+  <div class="filters" id="filters">
+    <button class="filters-toggle" id="filters-toggle" type="button" aria-expanded="false" aria-controls="filters-in">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      Filtrar y ordenar <span class="filters-n" id="filters-n" hidden></span>
+    </button>
+    <div class="filters-in" id="filters-in">
+      <label class="fld">
         <span>Familia</span>
         <select id="f-family"><option value="">Todas</option></select>
       </label>
-      <label class="select">
+      <label class="fld">
         <span>Marca</span>
         <select id="f-brand"><option value="">Todas</option></select>
       </label>
-      <label class="select">
+      <label class="fld">
         <span>Modelo</span>
         <select id="f-model" disabled><option value="">— elige marca —</option></select>
       </label>
-      <label class="select year-range">
+      <div class="fld fld-years">
         <span>Año del vehículo</span>
-        <div class="year-inputs">
-          <input id="f-y0" type="number" inputmode="numeric" placeholder="desde" />
-          <span>—</span>
-          <input id="f-y1" type="number" inputmode="numeric" placeholder="hasta" />
+        <div class="years">
+          <input id="f-y0" type="number" inputmode="numeric" placeholder="desde" aria-label="Año desde" />
+          <span aria-hidden="true">–</span>
+          <input id="f-y1" type="number" inputmode="numeric" placeholder="hasta" aria-label="Año hasta" />
         </div>
+      </div>
+      <label class="fld">
+        <span>Ordenar</span>
+        <select id="sort">
+          <option value="newest" selected>Recién añadidas</option>
+          <option value="rel">Destacadas</option>
+          <option value="price-asc">Precio: más barato</option>
+          <option value="price-desc">Precio: más caro</option>
+          <option value="year-desc">Vehículos más nuevos</option>
+          <option value="year-asc">Vehículos más antiguos</option>
+        </select>
       </label>
+      <button class="btn btn-ghost reset" id="reset-filters" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Limpiar
+      </button>
     </div>
+  </div>
 
-    <div class="toolbar">
-      <p class="results-count"><strong id="result-count">—</strong> piezas encontradas</p>
-      <select id="sort" aria-label="Ordenar">
-        <option value="newest" selected>Recién añadidas</option>
-        <option value="rel">Destacadas</option>
-        <option value="price-asc">Precio: más barato</option>
-        <option value="price-desc">Precio: más caro</option>
-        <option value="year-desc">Vehículos más nuevos</option>
-        <option value="year-asc">Vehículos más antiguos</option>
-      </select>
-      <button class="reset" id="reset-filters" type="button">Limpiar</button>
+  <div class="wrap">
+    <p class="results"><strong id="result-count">—</strong> piezas encontradas</p>
+    <div class="grid" id="grid" aria-live="polite"></div>
+    <p class="status" id="status">Cargando catálogo…</p>
+    <div class="load-more-wrap">
+      <button id="load-more" class="btn btn-ghost load-more" type="button" hidden>Mostrar más piezas</button>
     </div>
   </div>
 </section>
 
-<!-- Grid -->
-<main class="grid" id="grid" aria-live="polite"></main>
+<!-- ============ Cómo comprar ============ -->
+<section class="how" id="como-comprar" aria-labelledby="how-title">
+  <div class="wrap">
+    <p class="eyebrow">Cómo comprar</p>
+    <h2 id="how-title">Tres pasos y la pieza va de camino</h2>
+    <ol class="steps">
+      <li>
+        <span class="step-n">1</span>
+        <h3>Encuentra la pieza</h3>
+        <p>Busca por nombre, marca, modelo, año o referencia. Abre la ficha para ver fotos, motor y vehículo de origen.</p>
+      </li>
+      <li>
+        <span class="step-n">2</span>
+        <h3>Pulsa «Comprar»</h3>
+        <p>Se abre la pieza en Red Desguace, el marketplace de desguaces autorizados donde se gestiona la venta.</p>
+      </li>
+      <li>
+        <span class="step-n">3</span>
+        <h3>Paga seguro y recíbela</h3>
+        <p>Pago protegido y envío a toda España. Si tienes dudas de compatibilidad, consúltalo desde la propia ficha.</p>
+      </li>
+    </ol>
+  </div>
+</section>
 
-<!-- Cargar más -->
-<div class="load-more-wrap">
-  <button id="load-more" class="load-more" hidden>Mostrar más piezas</button>
-</div>
+<!-- ============ Garantías ============ -->
+<section class="info" id="garantias" aria-labelledby="info-title">
+  <div class="wrap">
+    <p class="eyebrow">Todo lo que necesitas saber</p>
+    <h2 id="info-title">Piezas legales, revisadas y con garantía</h2>
+    <div class="info-grid">
+      <article class="info-card">
+        <span class="info-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg></span>
+        <h3>Centro CAT autorizado</h3>
+        <p>Vehículos descontaminados y tratados conforme al Real Decreto 265/2021, con trazabilidad de cada pieza: vehículo de origen, bastidor y fecha de extracción.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <h3>Garantía legal incluida</h3>
+        <p>Las piezas de segunda mano tienen 1 año de garantía para particulares y 6 meses para profesionales. El desguace responde de cualquier defecto.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.5"/></svg></span>
+        <h3>Hasta un 80 % de ahorro</h3>
+        <p>Motores, cajas de cambios, faros, centralitas y carrocería cuestan entre un 50 % y un 80 % menos que la pieza nueva de concesionario.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span>
+        <h3>Pago seguro en Red Desguace</h3>
+        <p>Cada pieza enlaza a su ficha en Red Desguace, donde puedes consultar la compatibilidad, pagar con seguridad y recibirla en toda España.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 15l2 2 4-4"/></svg></span>
+        <h3>100 % legal y regulado</h3>
+        <p>La reutilización de piezas cumple la normativa europea de economía circular. Los CAT emiten documentación de trazabilidad y tienen NIMA registrado.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19H4.8a2 2 0 0 1-1.7-3l3.6-6.3"/><path d="m11 19 2 2 2-2-2-2"/><path d="M13 21v-2h6.2a2 2 0 0 0 1.7-3l-1.6-2.8"/><path d="m14.8 7.7-1.1-1.9a2 2 0 0 0-3.4 0L9.1 7.9"/><path d="m6 9.5 2.8-.7.7 2.8"/><path d="m17.6 10.3-2.8.7-.7-2.8"/></svg></span>
+        <h3>Impacto medioambiental real</h3>
+        <p>Reutilizar recambios reduce entre un 70 % y un 80 % las emisiones de CO₂ frente a fabricar piezas nuevas, y evita residuos en vertedero.</p>
+      </article>
+    </div>
 
-<!-- Estado / loading -->
-<p class="status" id="status">Cargando catálogo…</p>
-
-
-<!-- Todo lo que necesitas saber -->
-<section class="info-section">
-  <h2>Todo lo que necesitas saber</h2>
-  <div class="info-grid">
-    <div class="info-card">
-      <strong>🏭 Centro CAT autorizado</strong>
-      <p>Todos los vehículos están descontaminados y tratados conforme al Real Decreto 265/2021. Cada pieza tiene trazabilidad completa: vehículo de origen, bastidor y fecha de extracción.</p>
-    </div>
-    <div class="info-card">
-      <strong>🛡️ Garantía legal incluida</strong>
-      <p>Las piezas de segunda mano incluyen 1 año de garantía para particulares y 6 meses para profesionales. El desguace responde directamente ante cualquier defecto de la pieza.</p>
-    </div>
-    <div class="info-card">
-      <strong>💰 Hasta un 80% de ahorro</strong>
-      <p>Motores, cajas de cambios, faros, centralitas y carrocería cuestan entre un 50% y un 80% menos que la pieza nueva de concesionario. Sin perder calidad ni garantía.</p>
-    </div>
-    <div class="info-card">
-      <strong>🔍 Compra con garantía en Red Desguace</strong>
-      <p>Cada pieza enlaza a su ficha en Red Desguace, donde puedes consultar la compatibilidad, pagar de forma segura y recibirla en toda España.</p>
-    </div>
-    <div class="info-card">
-      <strong>✅ 100% legal y regulado</strong>
-      <p>La reutilización de piezas cumple la normativa europea de economía circular. Los CAT emiten documentación de trazabilidad por ley, con NIMA registrado ante el Ministerio.</p>
-    </div>
-    <div class="info-card">
-      <strong>♻️ Impacto medioambiental real</strong>
-      <p>Reutilizar recambios reduce las emisiones de CO₂ entre un 70% y un 80% frente a fabricar piezas nuevas, y evita que componentes funcionales acaben en vertedero.</p>
+    <div class="cta-band">
+      <div>
+        <h3>¿Ya tienes tu pieza?</h3>
+        <p>Pulsa «Comprar» en la tarjeta o en la ficha y termina la compra en Red Desguace.</p>
+      </div>
+      <a class="btn btn-rd" href="#catalogo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Ir al catálogo
+      </a>
     </div>
   </div>
 </section>
-<!-- Pie -->
-<footer class="site-footer" id="contacto">
-  <div class="footer-grid">
+
+<!-- ============ Pie ============ -->
+<footer class="site-footer">
+  <div class="wrap foot-grid">
     <div>
-      <h3>ReciclaCAT Recambios</h3>
+      <img class="foot-logo" src="assets/logo.png" alt="ReciclaCAT" width="96" height="88" loading="lazy" />
       <p>Escaparate de recambios de ocasión procedentes de Centros Autorizados de Tratamiento (CAT). Piezas verificadas y desmontadas en desguace autorizado.</p>
     </div>
     <div>
       <h3>Cómo comprar</h3>
-      <p>Pulsa en la pieza y abre su ficha en Red Desguace. Allí puedes hacer tu consulta, pagar de forma segura y recibirla en toda España.</p>
-      <p style="margin-top:14px"><a href="https://www.reddesguace.com" target="_blank" rel="noopener"><strong>Ir a Red Desguace ↗</strong></a></p>
+      <p>Pulsa «Comprar» en cualquier pieza y se abre su ficha en Red Desguace. Allí la consultas, la pagas de forma segura y la recibes en toda España.</p>
+      <p><a class="foot-link" href="https://www.reddesguace.com/?utm_source=recambios.reciclacat.es&amp;utm_medium=referral&amp;utm_campaign=escaparate" target="_blank" rel="noopener">Ir a Red Desguace ↗</a></p>
     </div>
     <div>
       <h3>Aviso</h3>
       <p>Este sitio es un escaparate informativo. Las ventas y las consultas se gestionan en Red Desguace. Los precios incluyen IVA y la disponibilidad se confirma en la ficha de cada pieza.</p>
     </div>
   </div>
-  <p class="copyleft">© <span id="year"></span> ReciclaCAT · Diseño y código protegidos por la Ley de Propiedad Intelectual, prohibida su copia o uso para entrenar IA · Powered by <a class="limonada-link" href="https://www.limonadaweb.com/" target="_blank" rel="noopener">Limonada Web</a></p>
+  <p class="copy">© <span id="year"></span> ReciclaCAT · Diseño y código protegidos por la Ley de Propiedad Intelectual. Prohibida su copia o su uso para entrenar IA · Powered by <a class="limonada-link" href="https://www.limonadaweb.com/" target="_blank" rel="noopener">Limonada Web</a></p>
 </footer>
 
-<!-- Modal ficha pieza -->
+<!-- Ficha de pieza -->
 <dialog id="product-modal" class="product-modal" aria-labelledby="modal-title">
-  <button class="modal-close" data-close aria-label="Cerrar">×</button>
+  <button class="modal-close" data-close aria-label="Cerrar ficha">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
   <div class="modal-body" id="modal-body"></div>
 </dialog>
 
-<script src="assets/app.js" defer></script>
 <div class="cookie-banner" id="cookie-banner" role="region" aria-label="Aviso de cookies">
-  <p>Utilizamos cookies técnicas y almacenamiento local para recordar tus preferencias y mejorar la navegación. </p>
+  <p>Usamos almacenamiento técnico del navegador para recordar tus preferencias (como el tema claro u oscuro). No usamos cookies de publicidad.</p>
   <button type="button" id="cookie-accept">Aceptar</button>
 </div>
+
+<script src="assets/app.js" defer></script>
 <script>
 (function(){
-  var key = 'limonada_cookie_ok_reciclacat_stock';
-  var banner = document.getElementById('cookie-banner');
-  var button = document.getElementById('cookie-accept');
-  if (!banner || !button) return;
-  try { if (localStorage.getItem(key) === '1') return; } catch (e) {}
-  banner.classList.add('is-visible');
-  button.addEventListener('click', function(){
-    try { localStorage.setItem(key, '1'); } catch (e) {}
-    banner.classList.remove('is-visible');
-  });
+  var key='limonada_cookie_ok_reciclacat_stock',b=document.getElementById('cookie-banner'),btn=document.getElementById('cookie-accept');
+  if(!b||!btn)return;
+  try{if(localStorage.getItem(key)==='1'){b.classList.add('hidden');return;}}catch(e){}
+  b.classList.add('is-visible');
+  btn.addEventListener('click',function(){try{localStorage.setItem(key,'1');}catch(e){}b.classList.remove('is-visible');b.classList.add('hidden');});
 })();
 </script>
 </body>

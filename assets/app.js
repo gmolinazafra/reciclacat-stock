@@ -110,10 +110,37 @@ function formatKm(n) {
 function debounce(fn, ms) {
   let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
 }
+const UTM = "utm_source=recambios.reciclacat.es&utm_medium=referral&utm_campaign=escaparate";
 function fichaRedDesguace(pieza) {
   return pieza && pieza.rd
-    ? `${CONFIG.redDesguace}/pieza/${encodeURIComponent(pieza.rd)}`
-    : `${CONFIG.redDesguace}/catalogo?q=${encodeURIComponent((pieza && pieza.id) || "")}`;
+    ? `${CONFIG.redDesguace}/pieza/${encodeURIComponent(pieza.rd)}?${UTM}`
+    : `${CONFIG.redDesguace}/catalogo?q=${encodeURIComponent((pieza && pieza.id) || "")}&${UTM}`;
+}
+const ICON_BAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+
+/* Botón «Comprar» de la tarjeta: abre la ficha de la pieza en Red Desguace.
+   El identificador de Red Desguace está en el JSON de la familia; si aún no
+   está cargado, se abre la pestaña al momento (sin bloqueo de ventanas) y se
+   le pone la dirección en cuanto llega el dato. */
+function comprarEnRedDesguace(ev, link) {
+  ev.stopPropagation();
+  const idx = parseInt(link.dataset.idx, 10);
+  const { rows, families } = state.index;
+  const row = rows[idx]; if (!row) return;
+  const family = families[row[COL.fIdx]];
+  const id = row[COL.id];
+  const cached = state.familyCache.get(family);
+  if (Array.isArray(cached)) {
+    link.href = fichaRedDesguace(cached.find(p => p.id === id) || { id });
+    return; // el enlace sigue su curso normal
+  }
+  ev.preventDefault();
+  const w = window.open("about:blank", "_blank");
+  if (w) { try { w.opener = null; } catch (e) {} }
+  getFamily(family)
+    .then(items => fichaRedDesguace(items.find(p => p.id === id) || { id }))
+    .catch(() => fichaRedDesguace({ id }))
+    .then(url => { link.href = url; if (w) w.location.href = url; else location.href = url; });
 }
 function vehicleString(ma, mo, y0, y1) {
   const yr = (y0 && y1 && y0 !== y1) ? `${y0}-${y1}` : (y0 || y1 || "");
@@ -359,6 +386,8 @@ function renderNextPage() {
     card.className = "card";
     if (!row[COL.h]) card.classList.add("no-img");
     card.dataset.idx = idx;
+    card.tabIndex = 0;
+    card.setAttribute("aria-label", `${title}, ${vehicleString(brand, model, y0, y1)}. Ver ficha`);
     card.style.animationDelay = `${Math.min((i - start) * 25, 500)}ms`;
     const esPrimera = (i - start) < 3;
     const loadAttr = esPrimera ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
@@ -380,7 +409,7 @@ function renderNextPage() {
         <p class="card-vehicle">${escapeHtml(vehicleString(brand, model, y0, y1))}</p>
         <div class="card-foot">
           ${priceHtml}
-          <span class="card-year">${y0 || y1 || ""}</span>
+          <a class="card-buy" data-idx="${idx}" href="${escapeHtml(fichaRedDesguace({ id }))}" target="_blank" rel="noopener" aria-label="Comprar ${escapeHtml(title)} en Red Desguace">${ICON_BAG}Comprar</a>
         </div>
       </div>
     `;
@@ -595,7 +624,7 @@ async function openProduct(idx) {
         <div><dt>Referencia</dt><dd>${escapeHtml(pieza.id)}</dd></div>
         <div><dt>Marca</dt><dd>${escapeHtml(brand || "—")}</dd></div>
         <div><dt>Modelo</dt><dd>${escapeHtml(pieza.mo || "—")}</dd></div>
-        <div><dt>Años</dt><dd>${pieza.y0 || "?"}${pieza.y1 && pieza.y1 !== pieza.y0 ? ` – ${pieza.y1}` : ""}</dd></div>
+        <div><dt>Años</dt><dd>${pieza.y0 || pieza.y1 || "—"}${pieza.y0 && pieza.y1 && pieza.y1 !== pieza.y0 ? ` – ${pieza.y1}` : ""}</dd></div>
         <div><dt>Motor</dt><dd>${escapeHtml(motor)}</dd></div>
         <div><dt>Ref. visual</dt><dd>${escapeHtml(refVisual)}</dd></div>
         <div><dt>Ref. catálogo</dt><dd>${escapeHtml(refCatalogo)}</dd></div>
@@ -620,10 +649,8 @@ async function openProduct(idx) {
       </div>
 
       <a class="cta-wa cta-rd" href="${escapeHtml(urlFicha)}" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
-        </svg>
-        Ver y comprar en Red Desguace
+        ${ICON_BAG}
+        Comprar en Red Desguace
       </a>
       <p class="cta-note">Se abre la ficha de la pieza en Red Desguace: consulta, pago seguro y envío a toda España.</p>
     </div>
@@ -649,12 +676,14 @@ async function openProduct(idx) {
 
 /* ---------- eventos ---------- */
 document.getElementById("grid").addEventListener("click", e => {
+  const buy = e.target.closest(".card-buy");
+  if (buy) { comprarEnRedDesguace(e, buy); return; }
   const card = e.target.closest(".card");
   if (card) openProduct(parseInt(card.dataset.idx, 10));
 });
 
 modal.addEventListener("click", e => {
-  if (e.target === modal || e.target.dataset.close !== undefined) modal.close();
+  if (e.target === modal || e.target.closest("[data-close]")) modal.close();
 });
 
 const debouncedFilter = debounce(applyFilters, CONFIG.searchDebounce);
@@ -713,6 +742,89 @@ document.getElementById("reset-filters").addEventListener("click", () => {
 });
 document.getElementById("load-more").addEventListener("click", renderNextPage);
 
+/* Móvil: los filtros van plegados tras el botón «Filtrar y ordenar» */
+(function filtersToggle() {
+  const box = document.getElementById("filters"), btn = document.getElementById("filters-toggle"), n = document.getElementById("filters-n");
+  if (!box || !btn) return;
+  btn.addEventListener("click", () => {
+    const open = !box.classList.contains("open");
+    box.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  const count = () => {
+    const f = state.filters;
+    const k = [f.family, f.brand, f.model, f.y0 != null ? 1 : "", f.y1 != null ? 1 : ""].filter(Boolean).length;
+    n.hidden = !k; n.textContent = k;
+  };
+  ["f-family", "f-brand", "f-model", "f-y0", "f-y1", "reset-filters"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(id === "reset-filters" ? "click" : "change", () => setTimeout(count, 0));
+  });
+})();
+
+
+document.getElementById("grid").addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("card")) {
+    e.preventDefault(); openProduct(parseInt(e.target.dataset.idx, 10));
+  }
+});
+
+/* Búsquedas rápidas bajo el buscador */
+(function quickSearches() {
+  const box = document.getElementById("quick"); if (!box) return;
+  ["Faro", "Motor completo", "Caja de cambios", "Retrovisor", "Centralita", "Puerta"].forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = t;
+    b.addEventListener("click", () => {
+      $q.value = t; state.filters.q = t; $qClear.hidden = false; applyFilters();
+      document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
+    });
+    box.appendChild(b);
+  });
+})();
+
+/* Barra lateral de Limonada Web: tema Claro/Oscuro y «Volver arriba» */
+(function sideRail() {
+  const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  const rail = document.createElement("div"); rail.className = "side-rail";
+  rail.innerHTML = '<div class="theme-switch" role="group" aria-label="Tema de la página">' +
+    '<button type="button" data-set-theme="light" aria-pressed="true" title="Tema claro"><span>Claro</span>' + SUN + '</button>' +
+    '<button type="button" data-set-theme="dark" aria-pressed="false" title="Tema oscuro"><span>Oscuro</span>' + MOON + '</button></div>' +
+    '<button type="button" class="to-top" title="Volver arriba"><span>Volver arriba</span><i aria-hidden="true"></i></button>';
+  document.body.appendChild(rail);
+  const root = document.documentElement, btns = rail.querySelectorAll("[data-set-theme]"), top = rail.querySelector(".to-top");
+  const sw = rail.querySelector(".theme-switch");
+  let raf = 0;
+  function isDarkAt(x, y) {
+    const el = document.elementsFromPoint ? document.elementsFromPoint(x, y).find(n => !rail.contains(n)) : null;
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      if (/^(IMG|VIDEO|CANVAS)$/.test(n.tagName)) return true;
+      const cs = getComputedStyle(n), m = cs.backgroundColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+      if (m && (m[4] == null || +m[4] > .5)) return (.2126 * m[1] + .7152 * m[2] + .0722 * m[3]) / 255 < .45;
+      if (cs.backgroundImage && cs.backgroundImage !== "none") return true;
+    }
+    return root.getAttribute("data-theme") === "dark";
+  }
+  function tint() { raf = 0; [sw, top].forEach(el => { const r = el.getBoundingClientRect(); if (r.width) el.classList.toggle("on-dark", isDarkAt(r.left + r.width / 2, r.top + r.height / 2)); }); }
+  function queue() { if (!raf) raf = requestAnimationFrame(tint); }
+  function apply(t) {
+    if (t === "dark") root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
+    btns.forEach(b => b.setAttribute("aria-pressed", b.dataset.setTheme === t ? "true" : "false"));
+    setTimeout(queue, 60);
+  }
+  apply(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  btns.forEach(b => b.addEventListener("click", () => { apply(b.dataset.setTheme); try { localStorage.setItem("lw-theme", b.dataset.setTheme); } catch (e) {} }));
+  function onScroll() { top.classList.toggle("show", window.scrollY > 600); queue(); }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", queue);
+  onScroll(); setTimeout(queue, 800);
+  top.addEventListener("click", () => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+    setTimeout(() => { const b = document.querySelector(".brand"); if (b) b.focus({ preventScroll: true }); }, 700);
+  });
+})();
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
