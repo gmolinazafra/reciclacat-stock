@@ -412,7 +412,8 @@ html[data-theme="dark"] .modal-media > img { background: #0b120e; }
   .modal-meta { grid-template-columns: 1fr 1fr; }
   .cookie-banner { flex-direction: column; align-items: stretch; }
   /* Barra lateral en móvil: fina y pegada al borde */
-  .side-rail{left:2px;top:auto;bottom:96px;transform:none;gap:12px}
+  .side-rail{left:2px;bottom:auto;transform:translateY(-50%);gap:12px}
+  .hero-in { padding-left: 38px; padding-right: 38px; }
   .theme-switch{padding:2px;gap:2px}
   .theme-switch button{min-width:24px;padding:9px 4px;gap:5px;font-size:10.5px}
   .theme-switch button svg{width:12px;height:12px}

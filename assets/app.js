@@ -805,6 +805,15 @@ document.getElementById("grid").addEventListener("keydown", e => {
   }
   apply(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
   btns.forEach(b => b.addEventListener("click", () => { apply(b.dataset.setTheme); try { localStorage.setItem("lw-theme", b.dataset.setTheme); } catch (e) {} }));
+  /* En móvil la píldora va a la altura del título de la portada (no pisa el buscador ni las cifras) */
+  function colocar() {
+    if (!matchMedia("(max-width: 760px)").matches) { rail.style.top = ""; return; }
+    const h1 = document.getElementById("hero-title"); if (!h1) return;
+    const r = h1.getBoundingClientRect();
+    rail.style.top = Math.round(r.top + window.scrollY + r.height / 2) + "px";
+  }
+  colocar(); window.addEventListener("resize", colocar); window.addEventListener("load", colocar);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(colocar);
   function onScroll() { top.classList.toggle("show", window.scrollY > 600); queue(); }
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", queue);
