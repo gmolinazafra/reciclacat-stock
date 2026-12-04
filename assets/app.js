@@ -807,7 +807,8 @@ document.getElementById("grid").addEventListener("keydown", e => {
   btns.forEach(b => b.addEventListener("click", () => { apply(b.dataset.setTheme); try { localStorage.setItem("lw-theme", b.dataset.setTheme); } catch (e) {} }));
   /* En móvil la píldora va a la altura del título de la portada (no pisa el buscador ni las cifras) */
   function colocar() {
-    if (!matchMedia("(max-width: 760px)").matches) { rail.style.top = ""; return; }
+    if (!matchMedia("(max-width: 760px)").matches) { rail.style.top = ""; rail.style.transform = ""; return; }
+    rail.style.transform = "none"; rail.style.bottom = "auto";
     const h1 = document.getElementById("hero-title"); if (!h1) return;
     const r = h1.getBoundingClientRect();
     // Se centra la píldora Claro/Oscuro (no la barra entera, que incluye «Volver arriba») con el título.
